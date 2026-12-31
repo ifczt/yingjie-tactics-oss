@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>演武场 · 兵种动作</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#122725;--gold:#e9c784;--paper:#f2e8cf;--board:#ced3bf}
+body{background:var(--ink);color:var(--paper);margin:0 auto;padding:32px 30px;max-width:1380px;font:15px/1.5 'PingFang SC',sans-serif}
+header,nav,.caption,footer{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px}
+h1{font:600 30px 'Songti SC',serif;letter-spacing:.08em;margin:0}
+small,footer{color:#adbfaf;font-size:14px}
+a{color:var(--gold);text-decoration:none}
+a:hover{text-decoration:underline}
+nav{padding:14px 0;background:var(--ink);position:sticky;top:0;z-index:1;justify-content:flex-start;border-top:1px solid #44605c;margin-top:20px}
+button,select{font:inherit;padding:6px 12px;color:var(--paper);border:1px solid #56726a;border-radius:5px;background:#1a3632;cursor:pointer}
+button:focus-visible,button:hover,select:focus{outline:1px solid var(--gold)}
+button[aria-pressed=true],#play{color:var(--ink);background:var(--gold);font-weight:600}
+#step{font-variant-numeric:tabular-nums;margin-left:auto;color:var(--gold)}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px 12px}
+article{border:1px solid #3d5952;background:#1a3531}
+.caption{padding:8px 14px}
+b{letter-spacing:.1em;font-weight:500;font-size:17px}
+.caption a{font-size:13px}
+.caption a:first-of-type{margin-left:auto}
+canvas{display:block;width:100%;background:var(--board)}
+footer{margin-top:20px;padding:14px 0;border-top:1px solid #44605c}
+@media(max-width:700px){body{padding:18px 12px}h1{font-size:24px}nav{gap:7px}button,select{padding:5px 7px}}
+</style>
+<header><h1>演武场 · 兵种动作</h1><small>我军在左　·　敌军在右　　41 种造型　/　1968 格整身原画</small></header>
+<nav aria-label="播放控制">
+<select id="act" aria-label="动作"><option value="-1">连续演武</option></select>
+<button id="prev">上一帧</button><button id="play">暂停</button><button id="next">下一帧</button>
+<select id="speed" aria-label="速度"><option value=".5">半速</option><option value="1" selected>原速</option><option value="2">两倍速</option></select>
+<button id="flip" aria-pressed="false">镜像</button>
+<select id="back" aria-label="背景"><option value="#ced3bf">浅青</option><option value="#76684d">泥地</option><option value="#304142">夜色</option></select>
+<select id="format" aria-label="点击阵营打开的文件"><option value="proof">逐格校样</option><option value="png">全色动图</option><option value="gif">GIF 动图</option></select>
+<span id="step" aria-live="off"></span>
+</nav>
+<main id="stage"></main>
+<footer><span>左右键逐格查看，空格暂停。选好格式后点击我军或敌军。待机按战场呼吸预览。其余动作按原画逐格播放，实战随移动与出手时机变化。</span><a href="武将动作.html">武将动作 ↗</a></footer>
+<script src="breath.js"></script>
+<script>
+const names = {
+  short_infantry:'短兵',long_infantry:'长兵',chariot:'战车',chariot_master:'虎贲卫',
+  archer:'弓兵',crossbow:'连弩兵',catapult:'发石车',catapult_master:'神机营',
+  light_cavalry:'轻骑兵',heavy_cavalry:'重骑兵',guard_cavalry:'亲卫队',guard_cavalry_master:'御林铁骑',
+  bandit:'山贼',brigand:'凶贼',outlaw:'义贼',outlaw_master:'游侠统领',
+  band:'军乐队',band_2:'军乐校尉',band_3:'军乐主将',band_4:'军乐统领',
+  sorcerer:'咒术师',sorcerer_2:'奇门校尉',sorcerer_3:'奇门主将',sorcerer_4:'奇门统领',
+  supply:'输送队',supply_2:'辎重校尉',supply_3:'辎重主将',supply_4:'辎重统领',
+  martial:'武道家',martial_2:'武道校尉',martial_3:'武道主将',martial_4:'武道统领',
+  beast:'猛兽使',beast_2:'驭兽校尉',beast_3:'驭兽主将',beast_4:'驭兽统领',
+  tribe:'异民族',tribe_2:'南蛮校尉',tribe_3:'南蛮主将',tribe_4:'南蛮统领',
+  civilian:'百姓'
+}
+const $=id=>document.getElementById(id)
+const moves=['待机','行军','出手','受击','强攻','败退']
+moves.forEach((name,i)=>$('act').add(new Option(name,i)))
+$('act').add(new Option('待机原画',6))
+if(location.hash==='#idle') $('act').value=0
+// 连续演武先走完一次呼吸，再进入第 4–23 格。另保留最初四张原画供复核。
+const frames=Array.from({length:36},(_,i)=>({phase:i/36,delay:1000*breathing.period/36}))
+const original=Array.from({length:24},(_,cell)=>({cell,delay:175}))
+function sequence(){
+  const action=Number($('act').value)
+  if(action<0) return frames.concat(original.slice(4))
+  if(action===0) return frames
+  return original.slice(action%6*4,action%6*4+4)
+}
+let clip=sequence()
+const cards=[],assets=[]
+const folder='../../artifacts/整身动作/兵种/'
+let cursor=0, playing=true, mirror=false, last=0
+for(const [key,title] of Object.entries(names)){
+  const card=document.createElement('article')
+  card.innerHTML='<div class="caption"><b>'+title+'</b></div><canvas width="448" height="188"></canvas>'
+  const g=card.querySelector('canvas').getContext('2d'), sides=[]
+  for(const side of ['player','enemy']){
+    const name=key+'_'+side
+    const img=new Image()
+    img.src='../../资源/core/gfx/remaster/combat/'+name+'.png'
+    sides.push(img)
+    assets.push(img.decode().then(()=>{if(img.width!==1536||img.height!==832)throw Error(name)}))
+    const a=document.createElement('a')
+    a.dataset.key=name
+    a.href=folder+name+'.png'
+    a.textContent=side==='player'?'我军 ↗':'敌军 ↗'
+    card.firstElementChild.append(a)
+  }
+  cards.push({g,sides,rig:breathing.troop(key)})
+  $('stage').append(card)
+}
+$('format').onchange=()=>{
+  const type=$('format').value
+  for(const a of document.querySelectorAll('article a')){
+    const key=a.dataset.key
+    a.href=folder+(type==='proof'?key+'.png':'动图/'+key+'/motion.'+type)
+  }
+}
+function draw(){
+  const {phase,cell}=clip[cursor]
+  for(const {g,sides,rig} of cards){
+    g.clearRect(0,0,448,188)
+    g.fillStyle='#1e2c2226'
+    g.fillRect(0,166,448,1)
+    sides.forEach((img,j)=>{
+      g.save()
+      g.translate(j?336:112,166)
+      g.scale((!!j!==mirror)?-1:1,1)
+      g.beginPath()
+      g.ellipse(0,-1,48,7,0,0,Math.PI*2)
+      g.fill()
+      if(phase!==undefined) breathing.draw(g,img,rig,phase)
+      else g.drawImage(img,cell%6*256,Math.floor(cell/6)*208,256,208,-116,-188,256,208)
+      g.restore()
+    })
+  }
+  $('step').textContent=phase!==undefined?'待机呼吸　'+(cursor+1)+' / 36':moves[Math.floor(cell/4)]+'　'+(cell%4+1)+' / 4'
+}
+function run(on){playing=on;last=0;$('play').textContent=on?'暂停':'播放'}
+function step(delta){
+  cursor=(cursor+delta+clip.length)%clip.length
+  draw()
+}
+$('play').onclick=()=>run(!playing)
+$('prev').onclick=()=>{run(false);step(-1)}
+$('next').onclick=()=>{run(false);step(1)}
+$('act').onchange=()=>{clip=sequence();cursor=0;draw();last=0}
+$('flip').onclick=()=>{mirror=!mirror;$('flip').setAttribute('aria-pressed',String(mirror));draw()}
+$('back').onchange=()=>document.documentElement.style.setProperty('--board',$('back').value)
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('select')||e.altKey||e.ctrlKey||e.metaKey)return
+ const id=({ArrowLeft:'prev',ArrowRight:'next',Space:'play'})[e.code]
+ if(id){e.preventDefault();$(id).click()}
+})
+function tick(now){
+ if(playing){
+   if(!last)last=now
+   const delay=clip[cursor].delay/Number($('speed').value)
+   if(now-last>=delay){last=now-last>delay*2?now:last+delay;step(1)}
+ }
+ requestAnimationFrame(tick)
+}
+Promise.all(assets).then(()=>{draw();document.body.dataset.ready='true';requestAnimationFrame(tick)})
+ .catch(error=>{$('step').textContent='图集加载失败 '+error.message})
+</script>
+</html>

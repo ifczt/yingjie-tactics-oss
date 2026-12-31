@@ -1,0 +1,26 @@
+#pragma code_page(65001)
+1 ICON "crates/hero-game/icon/eiketsuden.ico"
+1 24 "crates/hero-game/windows.manifest"
+
+1 VERSIONINFO
+FILEVERSION GAME_VERSION
+PRODUCTVERSION GAME_VERSION
+FILEOS 0x40004
+FILETYPE 1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "080404B0"
+    BEGIN
+      VALUE "FileDescription", "新英杰传 · 高清中文版"
+      VALUE "ProductName", "新英杰传"
+      VALUE "OriginalFilename", "新英杰传.exe"
+      VALUE "FileVersion", GAME_VERSION_STR
+      VALUE "ProductVersion", GAME_VERSION_STR
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0804, 1200
+  END
+END

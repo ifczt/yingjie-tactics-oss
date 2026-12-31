@@ -1,0 +1,14 @@
+# Use local Windows resource tools without changing PATH for other projects.
+[env]
+WINAPI_NO_BUNDLED_LIBRARIES = "1"
+WINDRES = { value = ".dev/win64/llvm-mingw/bin/windres.exe", relative = true }
+AR = { value = ".dev/win64/llvm-mingw/bin/llvm-ar.exe", relative = true }
+
+# LLD handles Unicode paths. MinGW supplies the Windows IME import library.
+[target.x86_64-pc-windows-gnu]
+linker = "rust-lld.exe"
+rustflags = [
+    "-C", "link-self-contained=yes",
+    "-C", "link-arg=-L.dev/win64/llvm-mingw/x86_64-w64-mingw32/lib",
+    "-C", "link-arg=--stack=8388608",
+]

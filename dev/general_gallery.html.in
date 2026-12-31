@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>群英演武 · 武将与计策核查</title>
+<style>
+*{box-sizing:border-box}body{background:#101d20;color:#f6eacf;font:15px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;margin:0}main{max-width:1500px;padding:20px 3.5vw 40px;margin:auto}header,.line,nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}header{border-bottom:1px solid #866c41;padding-bottom:16px;justify-content:space-between}h1,h2{font-family:"Songti SC","Noto Serif SC",serif;margin:0;letter-spacing:.08em}h1{font-size:30px}h2{font-size:24px}a{color:#ebc27c;text-underline-offset:5px}input,select,button{font:inherit;border:1px solid #496360;border-radius:5px;background:#183236;color:#f8f1dc;padding:7px 12px;min-width:0;max-width:100%}button,select{cursor:pointer}button:hover,a:hover{color:#fff3ae;background:#244241}input:focus,select:focus,button:focus-visible{outline:2px solid #efc579}small,output{color:#a4c4bd;font-size:14px}nav{margin:18px 0}#pick{flex:1;min-width:210px}.line{margin:12px 0}#list{flex:1}#pics{display:grid;grid-template-columns:1fr 1fr;gap:12px}#pics a{position:relative;display:block;overflow:hidden}#pics img,canvas{width:100%;display:block}#pics span{position:absolute;bottom:14%;left:4%;font-weight:500;font-size:13px;letter-spacing:.15em}#compare{background:#efe4ca}.main{display:grid;grid-template-columns:1fr 2fr;gap:18px;align-items:start}#body{background:radial-gradient(ellipse,#f9efd9,#cfbd9a);border-radius:5px}#step{flex:1;accent-color:#edbb69;min-width:100px;padding:0}#controls{margin:0 0 12px}.main .line{gap:8px}#msg{font-size:13px;color:#9fbcb7}#info{margin-left:auto}section{min-width:0}p{color:#b6cec5}button[aria-pressed=true]{background:#a97b43;color:white}#count{min-width:72px}#empty{text-align:center;padding:10vh 0}footer{border-top:1px solid #59716a;padding-top:10px;margin-top:18px}
+#markers{display:flex;gap:5px;margin:0 0 10px}#markers button{font-variant-numeric:tabular-nums;flex:1;padding:3px 0;color:#b1ceca;font-size:12px;border:1px solid #385052}#markers b{display:block;font-size:13px;color:#f6eacf}#markers button.on,#markers button.on b{background:#41331e;color:#ffd68e;border-color:#eaba69}
+@media(max-width:860px){.main{grid-template-columns:1fr}#body{max-width:380px;margin:auto}#pics{grid-template-columns:1fr}input[type=search],#pick{flex:1 1 200px}nav{gap:8px}#info{margin-left:0}#compare{min-width:885px}.strip{overflow:auto}}
+</style><main>
+<header><div><h1>群英演武</h1><small>OFFICER_COUNT 位武将　·　RULE_COUNT 条计策　·　华雄裂关斩</small></div><div class="line"><a href="四将手势校准.gif">重制前后</a><a href="六将双手与兵器.gif">六将动作</a><a href="群英同屏对照.mp4">一阶与五阶同屏</a><a href="群英进阶演武.mp4">原速</a><a href="群英进阶演武-半速.mp4">半速回放</a></div></header>
+<nav><input id="search" type="search" placeholder="输入姓名、招式或编号" aria-label="搜索"><select id="kind" aria-label="类别"><option value="">全部类别</option><option>武将战法</option><option>奇门计策</option><option>支援与道具</option></select><select id="pick" aria-label="选择招式"></select><output id="count"></output><button id="prev">上一招</button><button id="next">下一招</button></nav>
+<div id="empty" hidden>没有匹配的武将或招式。<button id="reset">显示全部</button></div>
+<article id="work">
+<div class="line"><h2 id="title"></h2><small id="caption"></small><div id="info"><a id="parts">拆看关节</a>　<a id="group">同组对照</a></div></div>
+<div class="main">
+<section>
+<canvas id="body" width="512" height="416" aria-label="武将动作"></canvas>
+<div class="line"><select id="motion" aria-label="选择动作"><option>待机</option><option>行军</option><option>普攻</option><option>受击</option><option selected>专属动作</option><option>倒地</option></select><button id="play">暂停</button><button id="mirror" aria-pressed="false">镜像</button><select id="speed" aria-label="速度"><option value="1">原速</option><option value="0.5">半速</option><option value="0.25">慢放</option></select></div>
+<div class="line"><input type="range" min="0" max="59" id="step" value="0" aria-label="动作帧"><output id="frame"></output></div>
+<div class="line"><strong>招式试听</strong><audio id="sample" controls preload="metadata" style="max-width:100%;min-width:210px;flex:1;height:36px" aria-label="招式试听"></audio></div>
+<div id="markers" role="group" aria-label="跳到声音触发点"></div><div id="msg"></div></section>
+<section id="pics"></section></div>
+<div class="line"><strong>同尺度造型</strong><small>常态　喊杀　待机　出手　收势镜像　小图</small></div>
+<div class="strip"><canvas id="compare" width="1300" height="180" aria-label="同尺度造型对照"></canvas></div>
+</article><footer><small><a href="武将逐人检查.csv">下载逐人检查表</a>　动作取自战场图集。右侧分镜来自演武测试或主线实战，点图可看大图。试听由游戏触发记录与音源合成，华雄采用双目标测试。　<a href="群英演武/试听/录音点.csv">下载声音时间表</a></small></footer>
+</main><script src="../dev/poses/cels/preview.js"></script>
+<script src="../dev/poses/breath.js"></script><script>
+const data=/*DATA*/
+const $=id=>document.getElementById(id)
+const sound=$('sample')
+const intervals=[[0,36,breathing.period],[36,36,.72],[72,24,.9],[96,24,.57],[120,60,1.5],[180,36,.55]]
+const ctx=$('body').getContext('2d')
+let current, sheet, group, running=!matchMedia('(prefers-reduced-motion: reduce)').matches, mirror=false, cursor=0, elapsed=0, last=0, choices
+function pose(){
+ const [start,num,dur]=intervals[$('motion').selectedIndex]
+ const rally=current.key==='rally_army' && $('motion').selectedIndex===4
+ return {start:rally?0:start,num,length:dur}
+}
+function frame(){
+ const {start,num}=pose()
+ const n=Math.min(num-1,Math.floor(cursor)),f=current.key==='crescent' && start===120?sundering.cells[n]:start+n
+ $('frame').textContent=(n+1)+' / '+num
+ $('step').value=n
+ ctx.clearRect(0,0,512,416)
+ if(!sheet||!sheet.naturalWidth)return
+ ctx.save()
+ ctx.translate(256,0)
+ ctx.scale(mirror?-2:2,2)
+ if($('motion').selectedIndex===0){
+  ctx.translate(0,188)
+  breathing.draw(ctx,sheet,mounted.has(current.id)?'rider':'foot',cursor/num)
+ }else ctx.drawImage(sheet,f%12*256,Math.floor(f/12)*208,256,208,-116,0,256,208)
+ ctx.restore()
+}
+function resetPose(){
+ elapsed=cursor=0
+ $('step').max=pose().num-1
+ $('play').textContent=running?'暂停':'播放'
+ frame()
+}
+function jump(index){
+ const tick=current.cues[index][0]
+ if($('motion').selectedIndex!==4){$('motion').selectedIndex=4;loadSprite()}
+ running=false
+ $('play').textContent='播放'
+ sound.currentTime=tick/60
+ syncPose()
+}
+function syncPose(){
+ if(!current || $('motion').selectedIndex!==4)return
+ elapsed=Math.min(current.sync.length-1,sound.currentTime*60+.0001)
+ const tick=Math.floor(elapsed)
+ cursor=current.sync[tick]
+ for(const [i,node] of [...$('markers').children].entries()){
+  node.classList.toggle('on',current.cues[i][0]<=tick && tick<(current.cues[i+1]?.[0]??Infinity))
+ }
+ frame()
+}
+function animate(t){
+ if(!sound.paused) syncPose()
+ else if(current && running && sheet?.naturalWidth && !$('work').hidden){
+  const {num,length}=pose()
+  const seconds=Math.min(100,t-last)*Number($('speed').value)/1000
+  if($('motion').selectedIndex===4){
+   elapsed=(elapsed+seconds*60)%current.sync.length
+   cursor=current.sync[Math.floor(elapsed)]
+  } else cursor=(cursor+seconds*num/length)%num
+  frame()
+ }
+ last=t
+ requestAnimationFrame(animate)
+}
+function select(key){
+ sound.pause()
+ const v=data.find(v=>v.key===key)
+ current=v
+ sound.src='群英演武/试听/'+v.clip+'.wav'
+ sound.defaultPlaybackRate=sound.playbackRate=Number($('speed').value)
+ const labels=v.key==='hua'?['起势','挥刀','近击','远击','收势']:v.cues.map(([,id],i)=>
+  ['起势','出手','命中'][i]??(['armor_fall','boot_dust'].includes(id)?'落地':'收势'))
+ $('markers').replaceChildren(...v.cues.map(([tick,id],i)=>{
+   const b=document.createElement('button'),name=document.createElement('b')
+   name.textContent=labels[i]
+   b.title=id+' · 跳至第 '+tick+' 帧'
+   b.append(name,(tick/60).toFixed(2)+' 秒')
+   b.onclick=()=>jump(i)
+   return b
+ }))
+ $('pick').value=key
+ $('count').textContent=($('pick').selectedIndex+1)+' / '+choices.length
+ $('title').textContent=v.n+' · '+v.title
+ $('caption').textContent=v.key==='hua'?'汜水关实战 · 双目标试听':'五阶演武　/　'+v.category
+ $('parts').href='../dev/poses/武将动作.html#'+v.id
+ $('group').href='群英造型/'+v.page+'.png'
+ $('msg').textContent='本图集已自动检查 '+v.total+' 帧，'+(v.drawings?'采用 '+v.drawings+' 幅整身原画。':'掌袖最少重叠 '+v.overlap+' 像素，手掌最低留存率 '+v.visible+'（计入马首对控缰手的自然遮挡）。')+'点击时间可定位动作，试听时同步播放。'
+ $('motion').selectedIndex=4
+ $('pics').replaceChildren(...v.pics.map((src,i)=>{
+   const a=document.createElement('a'),img=new Image(),label=document.createElement('span')
+   a.href=src
+   label.textContent=img.alt=(v.key==='hua'?['蓄力','裂关斩']:['蓄势','出手','命中','余光'])[i]
+   img.src=src
+   a.append(img,label)
+   return a
+ }))
+ const g=$('compare').getContext('2d')
+ g.clearRect(0,0,1300,180)
+ const pg=group=new Image()
+ pg.onload=()=>{if(pg===group)g.drawImage(pg,0,122+180*v.row,1300,180,0,0,1300,180)}
+ pg.src=$('group').href
+ loadSprite()
+}
+function loadSprite(){
+ const v=current
+ const suffix=v.key==='rally_army' && $('motion').selectedIndex===4?'_rally.png':'_battle.png'
+ const src='../资源/三英/'+v.id+suffix
+ if(sheet?.getAttribute('src')===src){resetPose();return}
+ const sprite=sheet=new Image()
+ sprite.onload=()=>{if(sprite===sheet)frame()}
+ sprite.onerror=()=>{if(sprite===sheet)$('msg').textContent='找不到战场图集，请在项目原目录内打开本页。'}
+ sprite.src=src
+ resetPose()
+}
+function filter(preferred){
+ sound.pause()
+ const query=$('search').value.trim().toLowerCase(), kind=$('kind').value
+ choices=data.filter(v=>(!kind||kind===v.category)&&[v.n,v.title,v.id,v.key,v.code,v.n+v.title].some(s=>s.includes(query)))
+ $('work').hidden=!choices.length
+ $('empty').hidden=!!choices.length
+ $('count').textContent=choices.length+' 项'
+ $('prev').disabled=$('next').disabled=$('pick').disabled=!choices.length
+ $('pick').replaceChildren(...choices.map(v=>new Option(v.n+'　·　'+v.title,v.key)))
+ if(choices.length)select((choices.find(v=>v.key===preferred)||choices[0]).key)
+}
+$('search').oninput=$('kind').onchange=()=>filter()
+$('reset').onclick=()=>{$('kind').value=$('search').value='';filter()}
+$('pick').onchange=()=>select($('pick').value)
+for(const [btn,dir] of [['prev',-1],['next',1]])$(btn).onclick=()=>select(choices[($('pick').selectedIndex+dir+choices.length)%choices.length].key)
+function manual(){
+ sound.pause()
+ for(const node of $('markers').children)node.classList.remove('on')
+}
+$('play').onclick=()=>{manual();running=!running;$('play').textContent=running?'暂停':'播放'}
+$('mirror').onclick=()=>{mirror=!mirror;$('mirror').setAttribute('aria-pressed',String(mirror));frame()}
+$('motion').onchange=()=>{manual();loadSprite()}
+sound.onplay=()=>{
+ running=false
+ $('play').textContent='播放'
+ if($('motion').selectedIndex!==4){$('motion').selectedIndex=4;loadSprite()}
+ sound.playbackRate=Number($('speed').value)
+ syncPose()
+}
+sound.onseeked=syncPose
+sound.onended=syncPose
+$('speed').onchange=()=>{sound.defaultPlaybackRate=sound.playbackRate=Number($('speed').value)}
+$('step').oninput=()=>{
+ manual()
+ running=false
+ $('play').textContent='播放'
+ cursor=Number($('step').value)
+ const tick=current.sync.findIndex(f=>f>=cursor)
+ elapsed=tick<0?current.sync.length-1:tick
+ frame()
+}
+filter(location.hash.slice(1)||'zhuge_liang')
+requestAnimationFrame(animate)
+</script></html>

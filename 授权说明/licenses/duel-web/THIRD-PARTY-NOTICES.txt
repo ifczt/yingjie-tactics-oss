@@ -1,0 +1,48 @@
+신삼국지II 단기접전 연무장 (the duel playground): third-party notices
+
+An unofficial fan project, not affiliated with KOEI TECMO. No file of the
+original game is included.
+
+FONTS
+  Yuji Boku          SIL Open Font License 1.1   full text: YujiBoku-OFL.md
+  LXGW WenKai        SIL Open Font License 1.1   full text: LXGW-OFL.md
+
+CODE
+  three.js           MIT License                 full text: THREE-LICENSE.txt
+
+MUSIC
+  연무장 and 영걸전 일기토 are the project owner's own work (the second
+  made by him with an AI music tool for 신영걸전's duels);
+  no third-party licence. Neither is KOEI TECMO's music.
+
+SOUNDS
+  The page synthesizes no sound: every effect is a prepared recording.
+
+  Hoof hits          "R26-18-Foley Horse Hooves Walking" by craigsmith
+                     (Freesound 481917). CC0 1.0.
+  The armies         "Battle Charge, No Words" and "Crowd Gasping In
+                     Surprise" by ShangusBurger (Shane Vincent, GameSoundCon
+                     2024; Freesound 764155, 764211); "Rowdy Group Hype
+                     Grunt, Boot Stomp and Shield Smash" by
+                     WelvynZPorterSamples (Freesound 621325); "Fabric
+                     Flapping" by IENBA (Freesound 701647). CC0 1.0.
+  Bows and arrows    Edited and layered from CC0 1.0 packs on OpenGameArt:
+                     Ben Jaszczak & Brian Nelson (medieval weapon textures),
+                     Vehicle (fantasy weapons and apparel), artisticdude
+                     (battle sounds, swishes), Kenney (RPG sounds), pauliuw
+                     (hit sounds), Iwan "qubodup" Gabovitch (punch),
+                     Independent.nu (wooden cracks), StarNinjas (sword
+                     clashes).
+  The gallop         "Horse Galloping" by Dragon Studio (Pixabay 339737).
+                     Pixabay Content License.
+  Other recordings   Weapon clashes, blocks and deflects, horses' voices,
+                     falls, the gong, the cloak and the drum were supplied
+                     and cleared for this project by its owner; several are
+                     recordings by Pixabay contributors (Dragon Studio,
+                     UNIVERSFIELD, SoundReality, freesound_community and
+                     others) under the Pixabay Content License.
+  Generated          A small number of effects (among them the two armour
+                     cuts) were made with ElevenLabs sound effects.
+
+  CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+  Pixabay Content License: https://pixabay.com/service/license-summary/

@@ -1,0 +1,58 @@
+[package]
+name = "hero-game"
+description = "Eiketsuden Reloaded game executable (native and WebAssembly)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+# The frontend framework (screens, UI toolkit, platform layer) is a library so it can be unit
+# tested without a window and so every public item is usable by the screens built on top of it.
+[lib]
+name = "hero_game"
+path = "src/lib.rs"
+
+[[bin]]
+name = "eiketsuden"
+path = "src/main.rs"
+
+[features]
+default = ["sound"]
+local-campaign = ["hero-core/local-campaign"]
+sound = ["dep:quad-snd"]
+
+[dependencies]
+# The remaster stores WebP payloads even under some .png names.
+image = { version = "0.24", default-features = false, features = ["webp"] }
+hero-core = { path = "../hero-core" }
+macroquad = "0.4.16"
+quad-snd = { version = "0.2.8", optional = true }
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+
+# The Windows executable's icon resource (build.rs); only built on Windows hosts, so a build for
+# Windows cross-compiled elsewhere has the window icon but no icon resource.
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[target.'cfg(windows)'.dependencies]
+winapi = { version = "0.3", features = ["winuser", "windef"] }
+webview2-com = "0.39.1"
+windows = { version = "0.62", features = ["Win32_System_Com", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+# Pasting in the folder browser reads the X11 clipboard with a time limit on a worker thread
+# (docs/DECISIONS.md D14).
+[target.'cfg(target_os = "linux")'.dependencies]
+arboard = { version = "3.6", default-features = false }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+sapp-jsutils = "0.1"
+
+# The decoder macroquad's native audio (quad-snd) uses, with the same features: sounds are checked
+# with it before quad-snd decodes them, because quad-snd panics on files it cannot decode.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# The original mode converts the player's install at launch (native only, docs/DECISIONS.md D10).
+hero-import = { path = "../hero-import" }
+audrey = { version = "0.3", default-features = false, features = ["wav", "ogg_vorbis"] }

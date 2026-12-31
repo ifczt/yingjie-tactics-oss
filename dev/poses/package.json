@@ -1,0 +1,14 @@
+{
+  "name": "sanguo-battle-poses",
+  "private": true,
+  "scripts": {
+    "test": "node --test cels.test.cjs troops.test.cjs panoply.test.cjs",
+    "split": "node split.cjs",
+    "review": "node review.cjs",
+    "render": "node render.cjs && node trim.cjs",
+    "forge": "node forge/forge.cjs --check && node forge/forge.cjs --game && node smith.cjs && node trim.cjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}

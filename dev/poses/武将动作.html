@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>武将动作与部件 · 新英杰传</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #101818;
+      color: #f3e4c7;
+      font:
+        15px 'PingFang SC',
+        'Microsoft YaHei',
+        sans-serif;
+      --gold: #efc879;
+      --rule: #a290693b;
+      --muted: #b9bbb2;
+      --panel: #1c2828;
+      color-scheme: dark;
+    }
+    main {
+      max-width: 1240px;
+      margin: auto;
+      padding: 0 38px 38px;
+    }
+    header,
+    nav,
+    .line,
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      padding: 28px 0 20px;
+      border-bottom: 1px solid #8e8058;
+    }
+    h1,
+    h2,
+    h3 {
+      font-family: 'Songti SC', 'STSong', 'SimSun', serif;
+      margin: 0;
+      letter-spacing: 0.11em;
+    }
+    h1 {
+      font-size: 27px;
+    }
+    h1:before {
+      display: inline-grid;
+      place-items: center;
+      content: '武';
+      margin-right: 15px;
+      font-size: 20px;
+      color: #ffe1aa;
+      width: 35px;
+      height: 35px;
+      background: #9a3628;
+      border: 2px double #cd6547;
+      transform: rotate(-4deg);
+    }
+    h2 {
+      font-size: 23px;
+      color: var(--gold);
+    }
+    h3 {
+      font-size: 21px;
+    }
+    small,
+    p {
+      color: var(--muted);
+      margin: 0;
+      font-size: 14px;
+    }
+    button,
+    a,
+    select {
+      font: inherit;
+      color: #ece0c3;
+      background: #222f2f;
+      border: 1px solid #465451;
+      padding: 8px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:hover,
+    a:hover,
+    select:hover {
+      border-color: var(--gold);
+    }
+    button.on,
+    button.primary {
+      color: #201d16;
+      border-color: var(--gold);
+      background: #e7bf75;
+      font-weight: 600;
+    }
+    nav {
+      padding: 20px 0;
+      gap: 8px;
+    }
+    nav input, nav select {
+      box-sizing: border-box;
+      font: inherit;
+      color: #ece0c3;
+      background: #162121;
+      border: 1px solid #465451;
+      border-radius: 4px;
+      padding: 9px 12px;
+      width: min(210px, 100%);
+    }
+    nav select {width: min(232px, 100%)}
+    nav button {
+      min-width: 66px;
+      font-size: 17px;
+      letter-spacing: 0.13em;
+    }
+    .tabs {
+      margin-left: auto;
+    }
+    section {
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+    }
+    .line {
+      justify-content: space-between;
+    }
+    .pad {
+      padding: 18px 22px;
+    }
+    .view {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 70%, #38605a99, transparent 68%),
+        repeating-linear-gradient(90deg, #bec49a09 0 1px, transparent 1px 34px),
+        repeating-linear-gradient(#bec49a09 0 1px, transparent 1px 34px), #142323;
+      border-block: 1px solid var(--rule);
+    }
+    #stage {
+      display: block;
+      width: 100%;
+      height: clamp(322px, 48vh, 490px);
+      object-fit: contain;
+    }
+    #stage.native { object-fit: none }
+    #scale {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 5px 7px;
+      font-size: 14px;
+    }
+    #phase {
+      color: var(--gold);
+      font-weight: 500;
+    }
+    button.active {
+      background: #345953;
+      border-color: #679989;
+    }
+    input {
+      accent-color: #eabb6e;
+    }
+    #rail {
+      position: relative;
+      margin: 7px 0 21px;
+    }
+    #rail:after {
+      content: '';
+      height: 6px;
+      width: 2px;
+      background: #ff8651;
+      position: absolute;
+      left: var(--mark);
+      top: -3px;
+      pointer-events: none;
+    }
+    #scrub {
+      width: 100%;
+      cursor: pointer;
+      margin: 0;
+      display: block;
+    }
+    #time {
+      font-variant-numeric: tabular-nums;
+    }
+    #pieces {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      padding: 0 19px 20px;
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+    #pieces button {
+      position: relative;
+      min-width: 0;
+      padding: 5px 2px 8px;
+      background: #132020;
+      color: #cdd7cc;
+      font-size: 14px;
+      border-color: #354542;
+    }
+    #pieces button:hover, #pieces button[aria-current] {
+      border-color: var(--gold);
+    }
+    #pieces button[aria-current] { background: #365051; color: var(--gold); }
+    #pieces button:before {
+      content: '';
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      background: #80ccb1;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    #pieces .off {
+      opacity: 0.36;
+    }
+    #pieces .off:before {
+      background: #c7b28c;
+    }
+    #pieces canvas {
+      width: 100%;
+      display: block;
+      height: clamp(61px, 8vh, 95px);
+      object-fit: contain;
+    }
+    footer {
+      margin-top: 20px;
+      line-height: 1.85;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    @media (max-width: 915px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding: 0 14px 20px;
+      }
+      .tabs {
+        margin-left: 0;
+      }
+      nav button {
+        min-width: 0;
+      }
+      .pad {
+        padding: 15px;
+      }
+      header small {
+        display: none;
+      }
+      #stage {
+        height: 340px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>武将动作与部件</h1>
+      <small>新英杰传　/　战场美术</small>
+    </header>
+    <nav id="people" aria-label="武将选择">
+      <input type="search" id="query" placeholder="查找武将、招式或编号" aria-label="搜索武将" />
+      <select id="rosterSelect" aria-label="选择武将"></select>
+      <button id="before">上一位</button><button id="after">下一位</button>
+      <small id="matches" role="status"></small>
+      <div class="tabs"><button id="flip">镜像</button><button id="trail">显示刃尖</button></div>
+    </nav>
+    <div class="grid">
+      <section>
+        <div class="line pad">
+          <h2 id="caption"></h2>
+          <select id="move" aria-label="选择动作"></select
+          ><span id="phase"></span>
+        </div>
+        <div class="view">
+          <canvas id="stage" width="880" height="688"></canvas>
+          <select id="scale" aria-label="整身图集显示比例" hidden>
+            <option value="0">放大检查</option>
+            <option value="128">图集原尺寸</option>
+            <option value="64">地图每格 64 像素</option>
+            <option value="32">地图每格 32 像素</option>
+          </select>
+        </div>
+        <div class="pad">
+          <div class="line"><small id="time"></small><small id="mark"></small></div>
+          <div id="rail">
+            <input aria-label="动作帧" type="range" min="0" max="59" value="0" id="scrub" />
+          </div>
+          <div class="line">
+            <button id="prev">上一帧</button><button id="play" class="primary">暂停</button
+            ><button id="next">下一帧</button>
+            <select id="speed" aria-label="播放速度">
+              <option value="0.25">四分之一速</option>
+              <option value="0.5" selected>半速</option>
+              <option value="1">原速</option>
+            </select>
+          </div>
+        </div>
+      </section>
+      <section>
+        <div class="line pad">
+          <h3 id="count"></h3>
+          <button id="all">全部显示</button>
+        </div>
+        <div id="pieces"></div>
+        <div class="line pad">
+          <small id="hint">点击部件可隐藏或恢复</small><a id="folder" target="_blank">打开贴图目录 ↗</a>
+        </div>
+      </section>
+    </div>
+    <footer>
+      方向键逐帧查看，空格播放或暂停。橙色刻度标出命中或施放时刻。这里预览武将本体，战场上的位移、停顿与粒子由游戏处理。<br />局部显隐仅影响预览。杆身、关节内衬等由程序绘制，隐藏外层后可以看到连接位置。
+    </footer>
+  </main>
+  <script src="layers.js"></script>
+  <script src="roster.js"></script>
+  <script src="generals.js"></script>
+  <script src="paint.js"></script>
+  <script src="cels/preview.js"></script>
+  <script src="breath.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id)
+    const people = {
+      ...Object.fromEntries(Object.entries(generals).map(([id, v]) => [id, [v.name, v.title, v.life, v.release]])),
+      guan: [sundering.name, sundering.title, sundering.life, sundering.release],
+      zhang: ['张飞', '丈八破阵', 1.18, 0.48],
+      liu: ['刘备', '仁心', 1.48, 0.66],
+      hua: ['华雄', '裂关斩', 1.4, 0.49],
+    }
+    let hero = 'guan',
+      action = 'art',
+      life = sundering.life,
+      contact = sundering.release,
+      number = 60,
+      cursor = 0,
+      playing = true,
+      mirror = false,
+      trail = false,
+      prior = 0
+    const hidden = new Set()
+    const startAt = {idle:0,original:0,walk:36,attack:72,hurt:96,art:120,fall:180,rally:0}
+    function poseIndex(i) {
+      return hero === 'guan' && action === 'art' ? sundering.cells[i] : startAt[action]+i
+    }
+    function resizeStage() {
+      const tile = $('scale').hidden ? 0 : Number($('scale').value)
+      const c = $('stage')
+      c.classList.toggle('native', !!tile)
+      c.width = tile ? tile * 2 : 880
+      c.height = tile ? tile * 208 / 128 : 688
+    }
+    $('scale').onchange = resizeStage
+    function sheetName(id, move) {
+      return id + (move === 'rally' ? '_rally' : '_battle')
+    }
+    function showDrawings() {
+      const key = sheetName(hero,action)
+      const img = rigFrames[hero][key]
+      if(!img)return
+      $('folder').href = img.src
+      $('trail').disabled = action !== 'art' && action !== 'rally'
+      $('pieces').replaceChildren()
+      $('pieces').scrollTop = 0
+      for(let i=0;i<number;i++){
+        const f = poseIndex(i), b = document.createElement('button'), c = document.createElement('canvas')
+        c.width=256
+        c.height=208
+        if (action === 'idle') breathing.paint(c.getContext('2d'), img, mounted.has(hero) ? 'rider' : 'foot', i/number)
+        else c.getContext('2d').drawImage(img,f%12*256,Math.floor(f/12)*208,256,208,0,0,256,208)
+        b.append(c, '第 '+(i+1)+' 帧')
+        b.onclick=()=>{ run(false);cursor=i;$('scrub').value=i }
+        $('pieces').append(b)
+      }
+    }
+    function selectMove() {
+      action = $('move').value
+      const cycle={idle:[36,breathing.period,breathing.period*.4,'吸气峰值'],original:[36,1.5,.75,'原画'],walk:[36,.72,.36,'换步'],hurt:[24,.57,.13,'受击'],fall:[36,.55,.43,'倒地']}[action]
+      number = cycle ? cycle[0] : action === 'attack' ? 24 : 60
+      const [title, name, span, beat] = people[hero]
+      ;[life, contact] = action === 'attack' ? [0.9, 0.27] : action === 'rally' ? [1.57, 0.75] : [span, beat]
+      $('caption').textContent = title + ' · ' + $('move').selectedOptions[0].textContent
+      $('mark').textContent =
+        ((hero === 'hua' || generals[hero]) && action === 'art'
+          ? '出手'
+          : hero === 'liu' && action !== 'attack'
+            ? '生效'
+            : '命中') +
+        ' ' +
+        contact.toFixed(2) +
+        ' 秒'
+      if (cycle) {life=cycle[1];contact=cycle[2];$('mark').textContent=cycle[3]+' '+contact.toFixed(2)+' 秒'}
+      if (action==='attack' && generals[hero]?.rig==='bow' && wholeSheets[sheetName(hero,action)]) {
+        contact=.11
+        $('mark').textContent='离弦 0.11 秒'
+      }
+      $('rail').style.setProperty('--mark', (100 * contact) / life + '%')
+      $('scrub').max = number - 1
+      $('scrub').value = 0
+      cursor = 0
+      showDrawings()
+    }
+    function selectHero(id) {
+      hero = id
+      hidden.clear()
+      $('rosterSelect').value = id
+      const list = $('move')
+      list.replaceChildren(new Option(people[id][1], 'art'))
+      if (id === 'liu') list.add(new Option('鼓舞', 'rally'))
+      list.add(new Option('普通攻击', 'attack'))
+      for(const [k,label] of Object.entries({idle:'待机',walk:'行走',hurt:'受击',fall:'战败倒地'}))list.add(new Option(label,k))
+      const whole = !!wholeSheets[sheetName(id,'idle')]
+      if (whole) list.add(new Option('待机原画', 'original'))
+      if (whole && (action === 'idle' || action === 'original')) list.value = action
+      selectMove()
+      $('scale').hidden = !whole
+      resizeStage()
+      $('all').hidden = whole
+      $('hint').textContent = whole ? '点击帧图可暂停并定位' : '点击部件可隐藏或恢复'
+      $('folder').textContent = whole ? '打开战场图集 ↗' : '打开贴图目录 ↗'
+      if(whole){
+        $('count').textContent = '整身原画 · 战场实帧'
+        return
+      }
+      $('trail').disabled = false
+      $('pieces').replaceChildren()
+      $('count').textContent = layers[id].length + ' 个原画部件'
+      $('folder').href = '../../资源/四将部件/' + id + '/'
+      for (const key of layers[id]) {
+        const b = document.createElement('button'),
+          c = document.createElement('canvas')
+        c.width = c.height = 168
+        const ctx = c.getContext('2d'),
+          img = rigFrames[id][key]
+        const center = {
+          头脸: [124, 67],
+          喊杀: [154, 63],
+          闭目: [124, 67],
+          飘带: [70, 57],
+          披风: [61, hero === 'liu' ? 170 : 104],
+          躯干: [118, 140], 胸甲: [120,132], 裙甲: [106,184],
+          马身: [108, 170],
+          马首: [190, 130],
+          左前腿: [151,203], 右前腿: [176,203],
+          左后腿: [80,208], 右后腿: [106,208],
+
+          刀锋: [182, 56],
+          蛇矛: [187, 65],
+          枪头: generals[id] ? [215, 108] : [60, 34],
+          画戟: [202, 76],
+          弓臂: [142, 128],
+          玉笏: [166, 128], 宽袖: [139, 133], 箭囊: [78, 127],
+          雉翎: [69, 36],
+          剑锋: generals[id] ? [195, 126] : [87, 106],
+          盾牌: [181, 156],
+          后足: [107, 209],
+          前足: [169, 209],
+        }[key] || [128,128]
+        const size = ['拳', '肩甲', '护臂', '上臂', '执握', '托掌', '剑指', '扣弦'].includes(key)
+          ? 96
+          : key === '马身'
+            ? 220
+            : key === '头脸'
+              ? 150
+              : 134
+        ctx.drawImage(img, center[0] - size / 2, center[1] - size / 2, size, size, 6, 6, 156, 156)
+        b.append(c, key)
+        b.onclick = () => {
+          if (hidden.has(key)) hidden.delete(key)
+          else hidden.add(key)
+          b.classList.toggle('off', hidden.has(key))
+        }
+        $('pieces').append(b)
+      }
+    }
+    function showFrame(now) {
+      const delta = Math.min(0.1, (now - prior) / 1000)
+      prior = now
+      const loop = action === 'idle' || action === 'original' || action === 'walk'
+      const span = loop ? number : number - 1
+      if (playing) cursor = (cursor + ((delta * Number($('speed').value)) / life) * span) % span
+      const i = loop ? Math.floor(cursor) : Math.round(cursor),
+        t = i / span,
+        s = life * t
+      $('time').textContent =
+        '第 ' + String(i + 1).padStart(2, '0') + ' / ' + number + ' 帧　' + s.toFixed(2) + ' 秒'
+      const timing = action === 'art' && generals[hero]
+      $('phase').textContent = timing
+        ? s < timing.wind ? '蓄势' : s < timing.release ? '发力' : s < timing.impact ? '出手' : s < timing.recover ? '命中' : '收招'
+        : ({idle:t<.4?'吸气':t<.96?'呼气':'停顿',original:'原画',walk:'行进',hurt:s<.22?'受击':'恢复',fall:s<.2?'失衡':'倒地'})[action] || (s < contact * 0.68 ? '起手' : s < contact + 0.1 ? '发力' : '收招')
+      $('scrub').value = i
+      const c = $('stage').getContext('2d')
+      c.resetTransform()
+      c.clearRect(0, 0, c.canvas.width, c.canvas.height)
+      const tile = $('scale').hidden ? 0 : Number($('scale').value)
+      const zoom = tile && tile < 128 && mounted.has(hero) ? riderScale : 1
+      const scale = tile ? tile / 128 * .56 * zoom : 1.83
+      c.translate(tile ? (mirror ? 140 : 116) * tile / 128 : 440, tile ? 188 * tile / 128 : 613)
+      c.scale(mirror ? -scale : scale, scale)
+      c.beginPath()
+      c.ellipse(0, -1, 100, 13, 0, 0, 2 * Math.PI)
+      c.fillStyle = '#07181595'
+      c.fill()
+      c.lineJoin = c.lineCap = 'round'
+      c.save()
+      const key = sheetName(hero,action)
+      let point
+      if(wholeSheets[key]){
+        const f = poseIndex(i), img=rigFrames[hero][key]
+        const current = $('pieces').querySelector('[aria-current]')
+        const next = $('pieces').children[i]
+        if (next && current !== next) {
+          current?.removeAttribute('aria-current')
+          next.setAttribute('aria-current','true')
+        }
+        c.scale(1/.56,1/.56)
+        if (action === 'idle') breathing.draw(c,img,mounted.has(hero) ? 'rider' : 'foot',cursor/number)
+        else c.drawImage(img,f%12*256,Math.floor(f/12)*208,256,208,-116,-188,256,208)
+        if(action==='art' || action==='rally')point=(hero === 'guan' ? sundering.track : wholeSheets[key])[i].map(v=>v/.56)
+      }else point=draw(c, hero, action, t, hidden)
+      c.restore()
+      if (trail && point) {
+        c.beginPath()
+        c.arc(...point, 6, 0, 2 * Math.PI)
+        c.strokeStyle = '#fff38b'
+        c.lineWidth = 1.8
+        c.stroke()
+      }
+      requestAnimationFrame(showFrame)
+    }
+    function run(v) {
+      playing = v
+      $('play').textContent = v ? '暂停' : '播放'
+    }
+    function step(i) {
+      run(false)
+      cursor = (Number($('scrub').value) + i + number) % number
+      $('scrub').value = cursor
+    }
+    $('prev').onclick = () => step(-1)
+    $('next').onclick = () => step(1)
+    $('play').onclick = () => run(!playing)
+    $('move').onchange = selectMove
+    $('scrub').oninput = (e) => {
+      run(false)
+      cursor = Number(e.target.value)
+    }
+    $('flip').onclick = (e) => e.target.classList.toggle('active', (mirror = !mirror))
+    $('trail').onclick = (e) => {
+      trail = !trail
+      e.target.classList.toggle('active', trail)
+      e.target.textContent = trail ? '隐藏刃尖' : '显示刃尖'
+    }
+    $('all').onclick = () => {
+      hidden.clear()
+      for (const b of $('pieces').children) b.classList.remove('off')
+    }
+    document.onkeydown = (e) => {
+      if (e.target.matches('select,input')) return
+      if (e.code === 'Space') {
+        run(!playing)
+        e.preventDefault()
+      }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault()
+        step(e.key === 'ArrowRight' ? 1 : -1)
+      }
+    }
+    const picker = $('rosterSelect')
+    let request = 0, started = false
+    async function display(id) {
+      const ticket = ++request
+      if (!id) return
+      const parts = {}
+      try {
+        const battle = sheetName(id,'idle')
+        const full = wholeSheets[battle]
+        const keys = full ? (id==='liu' ? [battle, 'liu_rally'] : [battle]) : layers[id]
+        await Promise.all(keys.map(async key => {
+          const img = new Image()
+          img.src = full ? '../../资源/三英/'+key+'.png' : '../../资源/四将部件/' + id + '/' + key + '.png'
+          await img.decode()
+          parts[key] = img
+        }))
+        if (ticket !== request) return
+        delete rigFrames[hero]
+        rigFrames[id] = parts
+        selectHero(id)
+        $('matches').textContent = (picker.selectedIndex + 1) + ' / ' + picker.length
+        if (!started) {
+          started = true
+          requestAnimationFrame(showFrame)
+        }
+      } catch (err) {
+        if (ticket === request) $('matches').textContent = people[id][0] + ' 部件读取失败'
+        console.error(err)
+      }
+    }
+    function filterPeople() {
+      const term = $('query').value.trim().toLowerCase()
+      const matches = Object.entries(people).filter(([id, [name, skill]]) =>
+        !term || [id, name, skill].some(text => text.includes(term)))
+      picker.replaceChildren(...matches.map(([id, [name, skill]]) => new Option(name + ' · ' + skill, id)))
+      const none = matches.length === 0
+      picker.disabled = none
+      $('before').disabled = $('after').disabled = matches.length < 2
+      if (matches.some(([id]) => id === hero)) picker.value = hero
+      $('matches').textContent = none ? '没有匹配的武将' : '正在读取'
+      display(picker.value)
+    }
+    function shiftOfficer(direction) {
+      if (!picker.length) return
+      picker.selectedIndex = (picker.selectedIndex + direction + picker.length) % picker.length
+      display(picker.value)
+    }
+    $('before').onclick = () => shiftOfficer(-1)
+    $('after').onclick = () => shiftOfficer(1)
+    $('query').oninput = filterPeople
+    picker.onchange = () => display(picker.value)
+    const [initial, view] = location.hash.slice(1).split('/')
+    if (view === 'idle') {
+      action = 'idle'
+      $('speed').value = '1'
+    }
+    if (Object.hasOwn(people, initial)) hero = initial
+    filterPeople()
+  </script>
+</html>
